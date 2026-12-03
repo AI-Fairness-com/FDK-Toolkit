@@ -16,12 +16,7 @@ import sys
 import warnings
 warnings.filterwarnings('ignore')
 
-try:
-    import shap
-    SHAP_AVAILABLE = True
-except ImportError:
-    SHAP_AVAILABLE = False
-    print("WARNING: SHAP not available. Install with: pip install shap")
+from fdk_shap import calculate_shap_fairness_metrics
 
 # Production configuration - 27 GOVERNANCE METRICS
 GOVERNANCE_METRICS_CONFIG = {
@@ -636,51 +631,15 @@ class GovernanceFairnessPipeline:
             groups = df['group'].unique()
             feature_cols = [col for col in df.columns if col not in ['group', 'y_true', 'y_pred', 'y_prob']]
             
-            # SHAP Summary (actual SHAP implementation)
-            shap_values_dict = {}
-            if SHAP_AVAILABLE and len(feature_cols) > 0 and len(df) > 10:
-                try:
-                    # Prepare data for SHAP
-                    X = df[feature_cols].fillna(0)
-                    y = df['y_pred']
-                    
-                    # Train simple model for explanation
-                    model = RandomForestClassifier(n_estimators=10, random_state=42)
-                    model.fit(X, y)
-                    
-                    # Calculate SHAP values
-                    explainer = shap.TreeExplainer(model)
-                    shap_values = explainer.shap_values(X)
-                    
-                    # Get mean absolute SHAP values
-                    if isinstance(shap_values, list):
-                        shap_importance = np.mean(np.abs(shap_values[1]), axis=0)  # For class 1
-                    else:
-                        shap_importance = np.mean(np.abs(shap_values), axis=0)
-                    
-                    for i, col in enumerate(feature_cols):
-                        if i < len(shap_importance):
-                            shap_values_dict[col] = float(shap_importance[i])
-                    
-                    metrics['shap_summary'] = shap_values_dict
-                    
-                except Exception as e:
-                    # Fallback to correlation-based importance
-                    feature_importance = {}
-                    for col in feature_cols:
-                        correlation = abs(df[col].corr(df['y_pred']))
-                        if not np.isnan(correlation):
-                            feature_importance[col] = float(correlation)
-                    metrics['shap_summary'] = feature_importance
-            else:
-                # Fallback implementation
-                feature_importance = {}
-                for col in feature_cols:
-                    correlation = abs(df[col].corr(df['y_pred']))
-                    if not np.isnan(correlation):
-                        feature_importance[col] = float(correlation)
-                metrics['shap_summary'] = feature_importance
-            
+            # SHAP Summary: mean |SHAP| per feature from a surrogate of the
+            # audited model (fdk_shap.py). None, with the reason in shap_details,
+            # when it cannot be computed reliably.
+            shap_results = calculate_shap_fairness_metrics(df)
+            details = shap_results['shap_details']
+            shap_values_dict = details.get('mean_abs_shap_by_feature', {}) if details.get('computed') else {}
+            metrics['shap_summary'] = shap_values_dict if shap_values_dict else None
+            metrics['shap_details'] = details
+
             # Permutation Feature Importance (actual implementation)
             if len(feature_cols) > 0 and len(df) > 10:
                 try:
@@ -703,7 +662,7 @@ class GovernanceFairnessPipeline:
                     metrics['permutation_feature_importance'] = pfi_dict
                     
                 except Exception as e:
-                    metrics['permutation_feature_importance'] = metrics.get('shap_summary', {})
+                    metrics['permutation_feature_importance'] = None
             
             # Transparency Index (enhanced)
             transparency_factors = []
@@ -731,8 +690,9 @@ class GovernanceFairnessPipeline:
                 transparency_factors.append(consistency)
             
             # Explainability factor (based on SHAP availability and feature importance)
-            if shap_values_dict:
-                explainability = min(1.0, len(shap_values_dict) / 10.0)
+            explained_features = [k for k in shap_values_dict if k != 'group']
+            if explained_features:
+                explainability = min(1.0, len(explained_features) / 10.0)
                 transparency_factors.append(explainability)
             
             if transparency_factors:
