@@ -1,0 +1,211 @@
+{
+  "domain": "business",
+  "metrics_calculated": 54,
+  "metric_categories": {
+    "core_group_fairness": [
+      "statistical_parity_difference",
+      "statistical_parity_ratio",
+      "disparate_impact_ratio",
+      "selection_rates",
+      "mean_difference",
+      "normalized_mean_difference",
+      "base_rate"
+    ],
+    "performance_error_fairness": [
+      "true_positive_rate_difference",
+      "true_positive_rate_ratio",
+      "true_negative_rate_difference",
+      "true_negative_rate_ratio",
+      "false_positive_rate_difference",
+      "false_positive_rate_ratio",
+      "false_negative_rate_difference",
+      "false_negative_rate_ratio",
+      "treatment_equality",
+      "error_rate_difference",
+      "error_rate_ratio",
+      "balanced_accuracy",
+      "precision",
+      "recall",
+      "accuracy",
+      "false_discovery_rate_difference",
+      "false_discovery_rate_ratio",
+      "false_omission_rate_difference",
+      "false_omission_rate_ratio"
+    ],
+    "customer_segmentation_subgroup_fairness": [
+      "error_disparity_by_subgroup",
+      "worst_group_accuracy",
+      "worst_group_loss",
+      "subgroup_performance_variance",
+      "between_group_coefficient_of_variation",
+      "generalized_entropy_index",
+      "root_cause_error_slice"
+    ],
+    "predictive_causal_reliability": [
+      "calibration_by_group",
+      "calibration_gap",
+      "slice_auc_difference",
+      "auc_over_threshold_disparity",
+      "predictive_value_parity",
+      "positive_predictive_value_difference",
+      "negative_predictive_value_difference",
+      "regression_parity",
+      "composite_bias_score"
+    ],
+    "data_preprocessing_integrity": [
+      "sample_distortion_individual_shift",
+      "sample_distortion_group_shift",
+      "sample_distortion_maximum_shift",
+      "label_distribution_shift",
+      "prediction_distribution_shift",
+      "group_counts",
+      "group_positive_instances",
+      "group_negative_instances"
+    ],
+    "explainability_feature_influence": [
+      "feature_attribution_bias",
+      "group_shap_disparity",
+      "shap_feature_importance_gap"
+    ],
+    "causal_counterfactual_fairness": [
+      "counterfactual_fairness_score",
+      "counterfactual_flip_rate",
+      "counterfactual_consistency_index",
+      "average_causal_effect_difference"
+    ],
+    "temporal_operational_fairness": [
+      "temporal_fairness_consistency",
+      "long_term_outcome_parity",
+      "dynamic_policy_fairness"
+    ]
+  },
+  "fairness_metrics": {
+    "statistical_parity_difference": 0.6883740229992983,
+    "statistical_parity_ratio": 0.16850561724932625,
+    "selection_rates": {
+      "50-59": 0.1598947676118094,
+      "30-39": 0.16918160837919405,
+      "40-49": 0.1395017116774439,
+      "Under 30": 0.30212014134275617,
+      "60+": 0.8278757346767422
+    },
+    "disparate_impact_ratio": 0.16850561724932625,
+    "mean_difference": 0.31644355296906335,
+    "normalized_mean_difference": 2.8107955003137977,
+    "base_rate": 0.11258149265349811,
+    "true_positive_rate_difference": 0.4537469244952419,
+    "true_positive_rate_ratio": 0.5333737959786105,
+    "true_negative_rate_difference": 0.6263637928095274,
+    "true_negative_rate_ratio": 0.29860870235096115,
+    "false_positive_rate_difference": 0.6263637927966711,
+    "false_positive_rate_ratio": 0.14586755526540374,
+    "false_negative_rate_difference": 0.4537469245044397,
+    "false_negative_rate_ratio": 0.05734076433068278,
+    "error_rate_difference": 0.3176863115909146,
+    "error_rate_ratio": 0.3006203380629277,
+    "false_discovery_rate_difference": 0.17070617824795442,
+    "false_discovery_rate_ratio": 0.758276097015969,
+    "false_omission_rate_difference": 0.01921085472015624,
+    "false_omission_rate_ratio": 0.6970595986289124,
+    "treatment_equality": 2.8601164528572496,
+    "balanced_accuracy": 0.7051342229899367,
+    "precision": 0.3696224627701643,
+    "recall": 0.6698788621686568,
+    "accuracy": 0.7758003329941945,
+    "error_disparity_by_subgroup": 0.31768631159459865,
+    "worst_group_accuracy": 0.5457598656591099,
+    "worst_group_loss": 0.45424013434089,
+    "subgroup_performance_variance": 0.014253125947414824,
+    "between_group_coefficient_of_variation": 0.1538881220082144,
+    "generalized_entropy_index": 0.023681554095214885,
+    "root_cause_error_slice": {
+      "max_error_group": "60+",
+      "min_error_group": "40-49",
+      "error_disparity": 0.31768631159459865,
+      "top_feature_impacts": {}
+    },
+    "calibration_by_group": {
+      "50-59": 0.3152567758167436,
+      "30-39": 0.3241418451888368,
+      "40-49": 0.3401107428782496,
+      "Under 30": 0.32152023559678017,
+      "60+": 0.29829481865521934
+    },
+    "calibration_gap": 0.041815924223030265,
+    "slice_auc_difference": 0.08873870674354911,
+    "auc_over_threshold_disparity": 0.11175143470826036,
+    "positive_predictive_value_difference": 0.17070617824462897,
+    "negative_predictive_value_difference": 0.019210854767831687,
+    "predictive_value_parity": 0.8133623785857685,
+    "regression_parity": 0.0,
+    "group_counts": {
+      "50-59": 6842,
+      "30-39": 16899,
+      "40-49": 10516,
+      "Under 30": 5660,
+      "60+": 1191
+    },
+    "group_positive_instances": {
+      "50-59": 696,
+      "30-39": 1709,
+      "40-49": 831,
+      "Under 30": 921,
+      "60+": 471
+    },
+    "group_negative_instances": {
+      "50-59": 6146,
+      "30-39": 15190,
+      "40-49": 9685,
+      "Under 30": 4739,
+      "60+": 720
+    },
+    "sample_distortion_individual_shift": 0.1937613130083623,
+    "sample_distortion_group_shift": 0.07777820147367424,
+    "sample_distortion_maximum_shift": 0.28288450230871853,
+    "label_distribution_shift": 0.08484966429891988,
+    "prediction_distribution_shift": 0.08484966429891988,
+    "feature_attribution_bias": null,
+    "group_shap_disparity": null,
+    "shap_feature_importance_gap": null,
+    "shap_details": {
+      "computed": false,
+      "reason": "Surrogate fidelity 81.9% is below 90%; its SHAP values would not describe the audited model reliably.",
+      "fidelity": 0.8188,
+      "fidelity_threshold": 0.9
+    },
+    "counterfactual_fairness_score": 0.8240000000000001,
+    "counterfactual_flip_rate": 0.18856449886689225,
+    "counterfactual_consistency_index": 0.8240000000000001,
+    "average_causal_effect_difference": 0.20997155937440742,
+    "temporal_fairness_consistency": null,
+    "long_term_outcome_parity": null,
+    "dynamic_policy_fairness": null,
+    "composite_bias_score": 0.4488240590440549
+  },
+  "summary": {
+    "composite_bias_score": 0.4488240590440549,
+    "overall_assessment": "HIGH_BIAS - Significant customer equity concerns"
+  },
+  "timestamp": "2026-12-03 17:26:48.640149",
+  "metadata": {
+    "target_column_used": "subscribed",
+    "target_column_original": "subscribed",
+    "prediction_column_used": "predicted_subscribed",
+    "group_column_used": "age_group",
+    "probability_column_used": "predicted_probability",
+    "test_type": "pre_implementation",
+    "intelligent_suggestion": null,
+    "user_override_applied": true,
+    "user_selected_target": "subscribed",
+    "timestamp": "2026-12-03T17:26:48.640273",
+    "dataset_filename": "bank_age_cut.csv",
+    "fdk_version": "business_1.0_unified",
+    "column_mapping": {
+      "group": "age_group",
+      "y_true": "subscribed",
+      "y_pred": "predicted_subscribed",
+      "y_prob": "predicted_probability",
+      "timestamp": null
+    }
+  }
+}
