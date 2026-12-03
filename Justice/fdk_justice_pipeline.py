@@ -388,6 +388,7 @@ class JusticeFairnessPipeline:
             if min_group_size < 20:  # Insufficient for robust bootstrapping
                 return 0.8  # Conservative default
             
+            rng = np.random.RandomState(42)  # fixed seed: same file gives the same score on every run
             for group in groups:
                 group_mask = df['group'] == group
                 group_data = df[group_mask]
@@ -397,7 +398,7 @@ class JusticeFairnessPipeline:
                 
                 accuracies = []
                 for _ in range(n_splits):
-                    split_data = group_data.sample(frac=0.7, replace=True)
+                    split_data = group_data.sample(frac=0.7, replace=True, random_state=rng)
                     if len(split_data) < 10:  # Minimum split size
                         continue
                     accuracy = accuracy_score(split_data['y_true'], split_data['y_pred'])
