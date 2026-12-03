@@ -13,6 +13,7 @@ import scipy.stats as st
 from typing import Dict, List, Any, Tuple
 import json
 import warnings
+from fdk_shap import calculate_shap_fairness_metrics
 warnings.filterwarnings('ignore')
 
 # Business-specific metrics configuration - 60 METRICS
@@ -613,72 +614,13 @@ def calculate_data_preprocessing_integrity(df: pd.DataFrame) -> Dict[str, Any]:
     return metrics
 
 def calculate_explainability_feature_influence(df: pd.DataFrame) -> Dict[str, Any]:
-    """Calculate explainability and feature influence - 3 metrics"""
-    metrics = {}
-    
-    try:
-        # Simplified feature analysis using available data
-        groups = df['group'].unique()
-        feature_influences = {}
-        
-        # If additional features exist beyond the required ones
-        feature_cols = [col for col in df.columns if col not in ['group', 'y_true', 'y_pred', 'y_prob', 'timestamp']]
-        
-        if feature_cols:
-            for group in groups:
-                group_data = df[df['group'] == group]
-                # Calculate correlation between features and predictions
-                correlations = {}
-                for feature in feature_cols:
-                    if pd.api.types.is_numeric_dtype(group_data[feature]):
-                        corr = group_data[feature].corr(group_data['y_pred'])
-                        correlations[feature] = 0.0 if pd.isna(corr) else float(corr)
-                
-                feature_influences[str(group)] = correlations
-            
-            # Calculate disparities in feature influences
-            influence_disparities = []
-            importance_gaps = []
-            
-            for feature in feature_cols:
-                influences = [influences.get(feature, 0.0) for influences in feature_influences.values()]
-                if influences:
-                    disparity = max(influences) - min(influences)
-                    influence_disparities.append(disparity)
-                    importance_gaps.append(disparity)
-            
-            metrics['feature_attribution_bias'] = float(np.mean(influence_disparities)) if influence_disparities else 0.0
-            metrics['group_shap_disparity'] = float(np.mean(influence_disparities)) if influence_disparities else 0.0
-            metrics['shap_feature_importance_gap'] = float(np.mean(importance_gaps)) if importance_gaps else 0.0
-            
-        else:
-            # No additional features - use basic metrics
-            group_correlations = {}
-            for group in groups:
-                group_data = df[df['group'] == group]
-                # Use correlation between true and predicted as proxy
-                if len(group_data) > 1:
-                    corr = group_data['y_true'].corr(group_data['y_pred'])
-                    group_correlations[str(group)] = 0.0 if pd.isna(corr) else float(abs(corr))
-            
-            if group_correlations and len(group_correlations) >= 2:
-                disparity = max(group_correlations.values()) - min(group_correlations.values())
-                metrics['feature_attribution_bias'] = float(disparity)
-                metrics['group_shap_disparity'] = float(disparity)
-                metrics['shap_feature_importance_gap'] = float(disparity)
-            else:
-                metrics['feature_attribution_bias'] = 0.0
-                metrics['group_shap_disparity'] = 0.0
-                metrics['shap_feature_importance_gap'] = 0.0
-                
-    except Exception as e:
-        metrics.update({
-            'feature_attribution_bias': 0.0,
-            'group_shap_disparity': 0.0,
-            'shap_feature_importance_gap': 0.0
-        })
-    
-    return metrics
+    """Explainability and feature influence - 3 SHAP metrics (FDK book, Eqs. C.64 to C.66).
+
+    Computed by fdk_shap.py from a surrogate of the audited model. Each metric
+    is None, with the reason in shap_details, when it cannot be computed
+    reliably (no input-feature columns, or surrogate fidelity below 90%).
+    """
+    return calculate_shap_fairness_metrics(df)
 
 def calculate_causal_counterfactual_fairness(df: pd.DataFrame) -> Dict[str, Any]:
     """Calculate causal and counterfactual fairness - 4 metrics"""
