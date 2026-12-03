@@ -11,6 +11,7 @@ import scipy.stats as st
 from typing import Dict, List, Any, Tuple
 import json
 import warnings
+from fdk_shap import calculate_shap_fairness_metrics
 warnings.filterwarnings('ignore')
 
 # Production configuration for 31 non-redundant metrics
@@ -491,43 +492,17 @@ class FinanceFairnessPipeline:
         groups = df['group'].unique()
         
         if len(groups) >= 2:
-            # 20. Feature Attribution Bias
-            feature_bias = self.calculate_feature_attribution_bias(df)
-            metrics['feature_attribution_bias'] = feature_bias
+            # 20. Feature Attribution Bias: mean |SHAP| of the sensitive attribute
+            # (FDK book, Eq. C.64), computed by fdk_shap.py; None when not reliable.
+            shap_results = calculate_shap_fairness_metrics(df)
+            metrics['feature_attribution_bias'] = shap_results['feature_attribution_bias']
+            metrics['shap_details'] = shap_results['shap_details']
             
             # 21. Temporal Fairness Score
             temporal_score = self.calculate_temporal_fairness(df)
             metrics['temporal_fairness_score'] = temporal_score
         
         return metrics
-
-    def calculate_feature_attribution_bias(self, df: pd.DataFrame) -> float:
-        """Calculate feature importance disparities across groups"""
-        numeric_cols = df.select_dtypes(include=[np.number]).columns
-        numeric_cols = [col for col in numeric_cols if col not in ['y_true', 'y_pred', 'y_prob', 'group']]
-        
-        if len(numeric_cols) == 0:
-            return 0.0
-        
-        groups = df['group'].unique()
-        feature_disparities = []
-        
-        for col in numeric_cols:
-            group_means = []
-            for group in groups:
-                group_mask = df['group'] == group
-                group_mean = float(df[group_mask][col].mean())
-                group_means.append(group_mean)
-            
-            if len(group_means) >= 2:
-                disparity = float(max(group_means) - min(group_means))
-                # Normalize by overall standard deviation
-                col_std = float(df[col].std())
-                if col_std > 0:
-                    disparity /= col_std
-                feature_disparities.append(disparity)
-        
-        return float(np.mean(feature_disparities)) if feature_disparities else 0.0
 
     def calculate_temporal_fairness(self, df: pd.DataFrame) -> float:
         """Calculate temporal fairness consistency"""
@@ -674,7 +649,7 @@ class FinanceFairnessPipeline:
             
             results = {
                 "domain": "finance",
-                "metrics_calculated": len(finance_metrics.keys()),
+                "metrics_calculated": len([k for k in finance_metrics if k != 'shap_details']),
                 "metric_categories": FINANCE_METRICS_CONFIG,
                 "fairness_metrics": finance_metrics,
                 "validation": {
