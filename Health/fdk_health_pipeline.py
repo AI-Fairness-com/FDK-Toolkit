@@ -17,6 +17,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, roc_auc_score, mea
 from sklearn.model_selection import StratifiedKFold
 from sklearn.neighbors import NearestNeighbors
 import warnings
+from fdk_shap import calculate_shap_fairness_metrics
 warnings.filterwarnings('ignore')
 
 # Comprehensive health metrics configuration
@@ -991,9 +992,12 @@ class HealthFairnessPipeline:
         """Explainability, robustness and temporal fairness metrics"""
         metrics = {}
         
-        # Feature Attribution Bias (simplified)
-        feature_bias = self._calculate_feature_attribution_bias(df)
-        metrics['feature_attribution_bias'] = feature_bias
+        # Feature Attribution Bias: mean |SHAP| of the sensitive attribute
+        # (FDK book, Eq. C.64), from a surrogate of the audited model (fdk_shap.py).
+        # None, with the reason in shap_details, when it cannot be computed reliably.
+        shap_results = calculate_shap_fairness_metrics(df)
+        metrics['feature_attribution_bias'] = shap_results['feature_attribution_bias']
+        metrics['shap_details'] = shap_results['shap_details']
         
         # Validation Holdout Robustness
         robustness = self._calculate_validation_holdout_robustness(df)
@@ -1004,40 +1008,6 @@ class HealthFairnessPipeline:
         metrics['temporal_fairness_score'] = temporal_fairness
         
         return metrics
-
-    def _calculate_feature_attribution_bias(self, df: pd.DataFrame) -> float:
-        """Calculate feature attribution bias across groups"""
-        try:
-            groups = df['group'].unique()
-            if len(groups) < 2:
-                return 0.0
-            
-            numeric_cols = df.select_dtypes(include=[np.number]).columns
-            numeric_cols = [col for col in numeric_cols if col not in ['y_true', 'y_pred', 'y_prob']]
-            
-            if len(numeric_cols) == 0:
-                return 0.0
-            
-            feature_gaps = []
-            for col in numeric_cols:
-                group_means = []
-                for group in groups:
-                    group_mask = df['group'] == group
-                    group_means.append(float(df[group_mask][col].mean()))
-                
-                if len(group_means) >= 2:
-                    gap = float(max(group_means) - min(group_means))
-                    # Normalize by overall standard deviation
-                    overall_std = df[col].std()
-                    if overall_std > 0:
-                        gap = gap / overall_std
-                    feature_gaps.append(gap)
-            
-            if feature_gaps:
-                return self.bounded_value(float(np.mean(feature_gaps)), min_val=0.0, max_val=1.0)
-            return 0.0
-        except Exception:
-            return 0.0
 
     def _calculate_validation_holdout_robustness(self, df: pd.DataFrame) -> float:
         """Calculate validation-holdout robustness score"""
@@ -1129,7 +1099,6 @@ class HealthFairnessPipeline:
                 'calibration_gap_difference',
                 None,  # placeholder for error_disparity_subgroup.range, handled below
                 'counterfactual_flip_rate',
-                'feature_attribution_bias',
                 'critical_error_disparity',  # NEW healthcare critical
                 'undertreatment_disparity'   # NEW healthcare critical
             ]
@@ -1202,7 +1171,7 @@ class HealthFairnessPipeline:
             
             results = {
                 "domain": "health",
-                "metrics_calculated": len(health_metrics.keys()),
+                "metrics_calculated": len([k for k in health_metrics if k != 'shap_details']),
                 "metric_categories": HEALTH_METRICS_CONFIG,
                 "fairness_metrics": health_metrics,
                 "validation": {
