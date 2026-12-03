@@ -1,0 +1,479 @@
+diff --git a/Business/fdk_business_pipeline.py b/Business/fdk_business_pipeline.py
+index 98a9c43..8a58de0 100644
+--- a/Business/fdk_business_pipeline.py
++++ b/Business/fdk_business_pipeline.py
+@@ -13,6 +13,7 @@ import scipy.stats as st
+ from typing import Dict, List, Any, Tuple
+ import json
+ import warnings
++from fdk_shap import calculate_shap_fairness_metrics
+ warnings.filterwarnings('ignore')
+ 
+ # Business-specific metrics configuration - 60 METRICS
+@@ -613,72 +614,13 @@ def calculate_data_preprocessing_integrity(df: pd.DataFrame) -> Dict[str, Any]:
+     return metrics
+ 
+ def calculate_explainability_feature_influence(df: pd.DataFrame) -> Dict[str, Any]:
+-    """Calculate explainability and feature influence - 3 metrics"""
+-    metrics = {}
+-    
+-    try:
+-        # Simplified feature analysis using available data
+-        groups = df['group'].unique()
+-        feature_influences = {}
+-        
+-        # If additional features exist beyond the required ones
+-        feature_cols = [col for col in df.columns if col not in ['group', 'y_true', 'y_pred', 'y_prob', 'timestamp']]
+-        
+-        if feature_cols:
+-            for group in groups:
+-                group_data = df[df['group'] == group]
+-                # Calculate correlation between features and predictions
+-                correlations = {}
+-                for feature in feature_cols:
+-                    if pd.api.types.is_numeric_dtype(group_data[feature]):
+-                        corr = group_data[feature].corr(group_data['y_pred'])
+-                        correlations[feature] = 0.0 if pd.isna(corr) else float(corr)
+-                
+-                feature_influences[str(group)] = correlations
+-            
+-            # Calculate disparities in feature influences
+-            influence_disparities = []
+-            importance_gaps = []
+-            
+-            for feature in feature_cols:
+-                influences = [influences.get(feature, 0.0) for influences in feature_influences.values()]
+-                if influences:
+-                    disparity = max(influences) - min(influences)
+-                    influence_disparities.append(disparity)
+-                    importance_gaps.append(disparity)
+-            
+-            metrics['feature_attribution_bias'] = float(np.mean(influence_disparities)) if influence_disparities else 0.0
+-            metrics['group_shap_disparity'] = float(np.mean(influence_disparities)) if influence_disparities else 0.0
+-            metrics['shap_feature_importance_gap'] = float(np.mean(importance_gaps)) if importance_gaps else 0.0
+-            
+-        else:
+-            # No additional features - use basic metrics
+-            group_correlations = {}
+-            for group in groups:
+-                group_data = df[df['group'] == group]
+-                # Use correlation between true and predicted as proxy
+-                if len(group_data) > 1:
+-                    corr = group_data['y_true'].corr(group_data['y_pred'])
+-                    group_correlations[str(group)] = 0.0 if pd.isna(corr) else float(abs(corr))
+-            
+-            if group_correlations and len(group_correlations) >= 2:
+-                disparity = max(group_correlations.values()) - min(group_correlations.values())
+-                metrics['feature_attribution_bias'] = float(disparity)
+-                metrics['group_shap_disparity'] = float(disparity)
+-                metrics['shap_feature_importance_gap'] = float(disparity)
+-            else:
+-                metrics['feature_attribution_bias'] = 0.0
+-                metrics['group_shap_disparity'] = 0.0
+-                metrics['shap_feature_importance_gap'] = 0.0
+-                
+-    except Exception as e:
+-        metrics.update({
+-            'feature_attribution_bias': 0.0,
+-            'group_shap_disparity': 0.0,
+-            'shap_feature_importance_gap': 0.0
+-        })
+-    
+-    return metrics
++    """Explainability and feature influence - 3 SHAP metrics (FDK book, Eqs. C.64 to C.66).
++
++    Computed by fdk_shap.py from a surrogate of the audited model. Each metric
++    is None, with the reason in shap_details, when it cannot be computed
++    reliably (no input-feature columns, or surrogate fidelity below 90%).
++    """
++    return calculate_shap_fairness_metrics(df)
+ 
+ def calculate_causal_counterfactual_fairness(df: pd.DataFrame) -> Dict[str, Any]:
+     """Calculate causal and counterfactual fairness - 4 metrics"""
+diff --git a/Finance/fdk_finance_pipeline.py b/Finance/fdk_finance_pipeline.py
+index 2efa984..2c6e6a9 100644
+--- a/Finance/fdk_finance_pipeline.py
++++ b/Finance/fdk_finance_pipeline.py
+@@ -11,6 +11,7 @@ import scipy.stats as st
+ from typing import Dict, List, Any, Tuple
+ import json
+ import warnings
++from fdk_shap import calculate_shap_fairness_metrics
+ warnings.filterwarnings('ignore')
+ 
+ # Production configuration for 31 non-redundant metrics
+@@ -491,9 +492,11 @@ class FinanceFairnessPipeline:
+         groups = df['group'].unique()
+         
+         if len(groups) >= 2:
+-            # 20. Feature Attribution Bias
+-            feature_bias = self.calculate_feature_attribution_bias(df)
+-            metrics['feature_attribution_bias'] = feature_bias
++            # 20. Feature Attribution Bias: mean |SHAP| of the sensitive attribute
++            # (FDK book, Eq. C.64), computed by fdk_shap.py; None when not reliable.
++            shap_results = calculate_shap_fairness_metrics(df)
++            metrics['feature_attribution_bias'] = shap_results['feature_attribution_bias']
++            metrics['shap_details'] = shap_results['shap_details']
+             
+             # 21. Temporal Fairness Score
+             temporal_score = self.calculate_temporal_fairness(df)
+@@ -501,34 +504,6 @@ class FinanceFairnessPipeline:
+         
+         return metrics
+ 
+-    def calculate_feature_attribution_bias(self, df: pd.DataFrame) -> float:
+-        """Calculate feature importance disparities across groups"""
+-        numeric_cols = df.select_dtypes(include=[np.number]).columns
+-        numeric_cols = [col for col in numeric_cols if col not in ['y_true', 'y_pred', 'y_prob', 'group']]
+-        
+-        if len(numeric_cols) == 0:
+-            return 0.0
+-        
+-        groups = df['group'].unique()
+-        feature_disparities = []
+-        
+-        for col in numeric_cols:
+-            group_means = []
+-            for group in groups:
+-                group_mask = df['group'] == group
+-                group_mean = float(df[group_mask][col].mean())
+-                group_means.append(group_mean)
+-            
+-            if len(group_means) >= 2:
+-                disparity = float(max(group_means) - min(group_means))
+-                # Normalize by overall standard deviation
+-                col_std = float(df[col].std())
+-                if col_std > 0:
+-                    disparity /= col_std
+-                feature_disparities.append(disparity)
+-        
+-        return float(np.mean(feature_disparities)) if feature_disparities else 0.0
+-
+     def calculate_temporal_fairness(self, df: pd.DataFrame) -> float:
+         """Calculate temporal fairness consistency"""
+         if 'timestamp' not in df.columns:
+@@ -674,7 +649,7 @@ class FinanceFairnessPipeline:
+             
+             results = {
+                 "domain": "finance",
+-                "metrics_calculated": len(finance_metrics.keys()),
++                "metrics_calculated": len([k for k in finance_metrics if k != 'shap_details']),
+                 "metric_categories": FINANCE_METRICS_CONFIG,
+                 "fairness_metrics": finance_metrics,
+                 "validation": {
+diff --git a/Governance/fdk_governance_pipeline.py b/Governance/fdk_governance_pipeline.py
+index 7ca1566..d6ecb56 100644
+--- a/Governance/fdk_governance_pipeline.py
++++ b/Governance/fdk_governance_pipeline.py
+@@ -16,12 +16,7 @@ import sys
+ import warnings
+ warnings.filterwarnings('ignore')
+ 
+-try:
+-    import shap
+-    SHAP_AVAILABLE = True
+-except ImportError:
+-    SHAP_AVAILABLE = False
+-    print("WARNING: SHAP not available. Install with: pip install shap")
++from fdk_shap import calculate_shap_fairness_metrics
+ 
+ # Production configuration - 27 GOVERNANCE METRICS
+ GOVERNANCE_METRICS_CONFIG = {
+@@ -636,51 +631,15 @@ class GovernanceFairnessPipeline:
+             groups = df['group'].unique()
+             feature_cols = [col for col in df.columns if col not in ['group', 'y_true', 'y_pred', 'y_prob']]
+             
+-            # SHAP Summary (actual SHAP implementation)
+-            shap_values_dict = {}
+-            if SHAP_AVAILABLE and len(feature_cols) > 0 and len(df) > 10:
+-                try:
+-                    # Prepare data for SHAP
+-                    X = df[feature_cols].fillna(0)
+-                    y = df['y_pred']
+-                    
+-                    # Train simple model for explanation
+-                    model = RandomForestClassifier(n_estimators=10, random_state=42)
+-                    model.fit(X, y)
+-                    
+-                    # Calculate SHAP values
+-                    explainer = shap.TreeExplainer(model)
+-                    shap_values = explainer.shap_values(X)
+-                    
+-                    # Get mean absolute SHAP values
+-                    if isinstance(shap_values, list):
+-                        shap_importance = np.mean(np.abs(shap_values[1]), axis=0)  # For class 1
+-                    else:
+-                        shap_importance = np.mean(np.abs(shap_values), axis=0)
+-                    
+-                    for i, col in enumerate(feature_cols):
+-                        if i < len(shap_importance):
+-                            shap_values_dict[col] = float(shap_importance[i])
+-                    
+-                    metrics['shap_summary'] = shap_values_dict
+-                    
+-                except Exception as e:
+-                    # Fallback to correlation-based importance
+-                    feature_importance = {}
+-                    for col in feature_cols:
+-                        correlation = abs(df[col].corr(df['y_pred']))
+-                        if not np.isnan(correlation):
+-                            feature_importance[col] = float(correlation)
+-                    metrics['shap_summary'] = feature_importance
+-            else:
+-                # Fallback implementation
+-                feature_importance = {}
+-                for col in feature_cols:
+-                    correlation = abs(df[col].corr(df['y_pred']))
+-                    if not np.isnan(correlation):
+-                        feature_importance[col] = float(correlation)
+-                metrics['shap_summary'] = feature_importance
+-            
++            # SHAP Summary: mean |SHAP| per feature from a surrogate of the
++            # audited model (fdk_shap.py). None, with the reason in shap_details,
++            # when it cannot be computed reliably.
++            shap_results = calculate_shap_fairness_metrics(df)
++            details = shap_results['shap_details']
++            shap_values_dict = details.get('mean_abs_shap_by_feature', {}) if details.get('computed') else {}
++            metrics['shap_summary'] = shap_values_dict if shap_values_dict else None
++            metrics['shap_details'] = details
++
+             # Permutation Feature Importance (actual implementation)
+             if len(feature_cols) > 0 and len(df) > 10:
+                 try:
+@@ -703,7 +662,7 @@ class GovernanceFairnessPipeline:
+                     metrics['permutation_feature_importance'] = pfi_dict
+                     
+                 except Exception as e:
+-                    metrics['permutation_feature_importance'] = metrics.get('shap_summary', {})
++                    metrics['permutation_feature_importance'] = None
+             
+             # Transparency Index (enhanced)
+             transparency_factors = []
+@@ -731,8 +690,9 @@ class GovernanceFairnessPipeline:
+                 transparency_factors.append(consistency)
+             
+             # Explainability factor (based on SHAP availability and feature importance)
+-            if shap_values_dict:
+-                explainability = min(1.0, len(shap_values_dict) / 10.0)
++            explained_features = [k for k in shap_values_dict if k != 'group']
++            if explained_features:
++                explainability = min(1.0, len(explained_features) / 10.0)
+                 transparency_factors.append(explainability)
+             
+             if transparency_factors:
+diff --git a/Health/fdk_health_pipeline.py b/Health/fdk_health_pipeline.py
+index 21ec4ff..41face2 100644
+--- a/Health/fdk_health_pipeline.py
++++ b/Health/fdk_health_pipeline.py
+@@ -17,6 +17,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, roc_auc_score, mea
+ from sklearn.model_selection import StratifiedKFold
+ from sklearn.neighbors import NearestNeighbors
+ import warnings
++from fdk_shap import calculate_shap_fairness_metrics
+ warnings.filterwarnings('ignore')
+ 
+ # Comprehensive health metrics configuration
+@@ -991,9 +992,12 @@ class HealthFairnessPipeline:
+         """Explainability, robustness and temporal fairness metrics"""
+         metrics = {}
+         
+-        # Feature Attribution Bias (simplified)
+-        feature_bias = self._calculate_feature_attribution_bias(df)
+-        metrics['feature_attribution_bias'] = feature_bias
++        # Feature Attribution Bias: mean |SHAP| of the sensitive attribute
++        # (FDK book, Eq. C.64), from a surrogate of the audited model (fdk_shap.py).
++        # None, with the reason in shap_details, when it cannot be computed reliably.
++        shap_results = calculate_shap_fairness_metrics(df)
++        metrics['feature_attribution_bias'] = shap_results['feature_attribution_bias']
++        metrics['shap_details'] = shap_results['shap_details']
+         
+         # Validation Holdout Robustness
+         robustness = self._calculate_validation_holdout_robustness(df)
+@@ -1005,40 +1009,6 @@ class HealthFairnessPipeline:
+         
+         return metrics
+ 
+-    def _calculate_feature_attribution_bias(self, df: pd.DataFrame) -> float:
+-        """Calculate feature attribution bias across groups"""
+-        try:
+-            groups = df['group'].unique()
+-            if len(groups) < 2:
+-                return 0.0
+-            
+-            numeric_cols = df.select_dtypes(include=[np.number]).columns
+-            numeric_cols = [col for col in numeric_cols if col not in ['y_true', 'y_pred', 'y_prob']]
+-            
+-            if len(numeric_cols) == 0:
+-                return 0.0
+-            
+-            feature_gaps = []
+-            for col in numeric_cols:
+-                group_means = []
+-                for group in groups:
+-                    group_mask = df['group'] == group
+-                    group_means.append(float(df[group_mask][col].mean()))
+-                
+-                if len(group_means) >= 2:
+-                    gap = float(max(group_means) - min(group_means))
+-                    # Normalize by overall standard deviation
+-                    overall_std = df[col].std()
+-                    if overall_std > 0:
+-                        gap = gap / overall_std
+-                    feature_gaps.append(gap)
+-            
+-            if feature_gaps:
+-                return self.bounded_value(float(np.mean(feature_gaps)), min_val=0.0, max_val=1.0)
+-            return 0.0
+-        except Exception:
+-            return 0.0
+-
+     def _calculate_validation_holdout_robustness(self, df: pd.DataFrame) -> float:
+         """Calculate validation-holdout robustness score"""
+         try:
+@@ -1129,7 +1099,6 @@ class HealthFairnessPipeline:
+                 'calibration_gap_difference',
+                 None,  # placeholder for error_disparity_subgroup.range, handled below
+                 'counterfactual_flip_rate',
+-                'feature_attribution_bias',
+                 'critical_error_disparity',  # NEW healthcare critical
+                 'undertreatment_disparity'   # NEW healthcare critical
+             ]
+@@ -1202,7 +1171,7 @@ class HealthFairnessPipeline:
+             
+             results = {
+                 "domain": "health",
+-                "metrics_calculated": len(health_metrics.keys()),
++                "metrics_calculated": len([k for k in health_metrics if k != 'shap_details']),
+                 "metric_categories": HEALTH_METRICS_CONFIG,
+                 "fairness_metrics": health_metrics,
+                 "validation": {
+diff --git a/Hiring/fdk_hiring_pipeline.py b/Hiring/fdk_hiring_pipeline.py
+index 3391463..8570400 100644
+--- a/Hiring/fdk_hiring_pipeline.py
++++ b/Hiring/fdk_hiring_pipeline.py
+@@ -12,6 +12,7 @@ import scipy.stats as st
+ from typing import Dict, List, Any, Tuple
+ import json
+ import warnings
++from fdk_shap import calculate_shap_fairness_metrics
+ warnings.filterwarnings('ignore')
+ 
+ # Hiring-specific metrics configuration
+@@ -386,29 +387,11 @@ class HiringFairnessPipeline:
+         groups = df['group'].unique()
+         
+         if len(groups) >= 2:
+-            feature_gaps = []
+-            
+-            numeric_cols = df.select_dtypes(include=[np.number]).columns
+-            numeric_cols = [col for col in numeric_cols if col not in ['y_true', 'y_pred', 'y_prob']]
+-            
+-            if len(numeric_cols) > 0:
+-                for col in numeric_cols:
+-                    col_std = df[col].std()
+-                    if not col_std or col_std == 0:
+-                        continue  # constant column, no meaningful gap to measure
+-                    group_means = []
+-                    for group in groups:
+-                        group_mask = df['group'] == group
+-                        group_means.append(float(df[group_mask][col].mean()))
+-                    
+-                    if len(group_means) >= 2:
+-                        # Normalize by the feature's own spread so features on very
+-                        # different scales don't dominate the averaged gap.
+-                        gap = float((max(group_means) - min(group_means)) / col_std)
+-                        feature_gaps.append(gap)
+-                
+-                if feature_gaps:
+-                    metrics['feature_attribution_bias'] = float(np.mean(feature_gaps))
++            # Feature Attribution Bias: mean |SHAP| of the sensitive attribute
++            # (FDK book, Eq. C.64), computed by fdk_shap.py; None when not reliable.
++            shap_results = calculate_shap_fairness_metrics(df)
++            metrics['feature_attribution_bias'] = shap_results['feature_attribution_bias']
++            metrics['shap_details'] = shap_results['shap_details']
+         
+         return metrics
+ 
+@@ -589,7 +572,7 @@ class HiringFairnessPipeline:
+             
+             results = {
+                 "domain": "hiring",
+-                "metrics_calculated": len(hiring_metrics.keys()),
++                "metrics_calculated": len([k for k in hiring_metrics if k != 'shap_details']),
+                 "metric_categories": HIRING_METRICS_CONFIG,
+                 "fairness_metrics": hiring_metrics,
+                 "validation": {
+diff --git a/Justice/fdk_justice_pipeline.py b/Justice/fdk_justice_pipeline.py
+index 2b4b975..441de16 100644
+--- a/Justice/fdk_justice_pipeline.py
++++ b/Justice/fdk_justice_pipeline.py
+@@ -10,6 +10,7 @@ import scipy.stats as st
+ from typing import Dict, List, Any, Tuple, Optional
+ import json
+ import warnings
++from fdk_shap import calculate_shap_fairness_metrics
+ warnings.filterwarnings('ignore')
+ 
+ # Justice-specific metrics configuration
+@@ -463,47 +464,14 @@ class JusticeFairnessPipeline:
+     def calculate_explainability_temporal(self, df: pd.DataFrame) -> Dict[str, Any]:
+         """Explainability and Temporal Fairness Metrics"""
+         metrics = {}
+-        metrics['feature_attribution_bias'] = self._calculate_feature_attribution_bias(df)
++        # Feature Attribution Bias: mean |SHAP| of the sensitive attribute
++        # (FDK book, Eq. C.64), computed by fdk_shap.py; None when not reliable.
++        shap_results = calculate_shap_fairness_metrics(df)
++        metrics['feature_attribution_bias'] = shap_results['feature_attribution_bias']
++        metrics['shap_details'] = shap_results['shap_details']
+         metrics['temporal_fairness_score'] = self._calculate_temporal_fairness_fixed(df)
+         return metrics
+ 
+-    def _calculate_feature_attribution_bias(self, df: pd.DataFrame) -> float:
+-        """Calculate feature importance disparities across groups"""
+-        numeric_cols = df.select_dtypes(include=[np.number]).columns
+-        numeric_cols = [col for col in numeric_cols if col not in ['y_true', 'y_pred', 'y_prob', 'group']]
+-        
+-        if len(numeric_cols) == 0:
+-            return 0.0
+-        
+-        groups = df['group'].unique()
+-        feature_disparities = []
+-        
+-        for col in numeric_cols:
+-            group_means = []
+-            skip_column = False
+-            for group in groups:
+-                group_mask = df['group'] == group
+-                group_series = df[group_mask][col].dropna()
+-                if len(group_series) == 0:
+-                    # This group has no non-missing values for this feature --
+-                    # can't meaningfully compare it across groups, so skip the
+-                    # whole column rather than let a NaN poison the final average.
+-                    skip_column = True
+-                    break
+-                group_means.append(float(group_series.mean()))
+-            
+-            if skip_column or len(group_means) < 2:
+-                continue
+-
+-            disparity = float(max(group_means) - min(group_means))
+-            col_std = float(df[col].std(skipna=True))
+-            if col_std > 0 and not np.isnan(col_std):
+-                disparity /= col_std
+-            if not np.isnan(disparity):
+-                feature_disparities.append(disparity)
+-        
+-        return float(np.mean(feature_disparities)) if feature_disparities else 0.0
+-
+     def _calculate_temporal_fairness_fixed(self, df: pd.DataFrame) -> float:
+         """Calculate temporal fairness consistency - FIXED with robustness"""
+         if 'timestamp' not in df.columns:
+@@ -620,7 +588,7 @@ class JusticeFairnessPipeline:
+             
+             results = {
+                 "domain": "justice",
+-                "metrics_calculated": len([k for k in justice_metrics.keys() if k != 'data_quality_warnings']),
++                "metrics_calculated": len([k for k in justice_metrics.keys() if k not in ('data_quality_warnings', 'shap_details')]),
+                 "metric_categories": JUSTICE_METRICS_CONFIG,
+                 "fairness_metrics": justice_metrics,
+                 "validation": {
