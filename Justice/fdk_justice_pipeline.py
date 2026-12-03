@@ -10,6 +10,7 @@ import scipy.stats as st
 from typing import Dict, List, Any, Tuple, Optional
 import json
 import warnings
+from fdk_shap import calculate_shap_fairness_metrics
 warnings.filterwarnings('ignore')
 
 # Justice-specific metrics configuration
@@ -463,46 +464,13 @@ class JusticeFairnessPipeline:
     def calculate_explainability_temporal(self, df: pd.DataFrame) -> Dict[str, Any]:
         """Explainability and Temporal Fairness Metrics"""
         metrics = {}
-        metrics['feature_attribution_bias'] = self._calculate_feature_attribution_bias(df)
+        # Feature Attribution Bias: mean |SHAP| of the sensitive attribute
+        # (FDK book, Eq. C.64), computed by fdk_shap.py; None when not reliable.
+        shap_results = calculate_shap_fairness_metrics(df)
+        metrics['feature_attribution_bias'] = shap_results['feature_attribution_bias']
+        metrics['shap_details'] = shap_results['shap_details']
         metrics['temporal_fairness_score'] = self._calculate_temporal_fairness_fixed(df)
         return metrics
-
-    def _calculate_feature_attribution_bias(self, df: pd.DataFrame) -> float:
-        """Calculate feature importance disparities across groups"""
-        numeric_cols = df.select_dtypes(include=[np.number]).columns
-        numeric_cols = [col for col in numeric_cols if col not in ['y_true', 'y_pred', 'y_prob', 'group']]
-        
-        if len(numeric_cols) == 0:
-            return 0.0
-        
-        groups = df['group'].unique()
-        feature_disparities = []
-        
-        for col in numeric_cols:
-            group_means = []
-            skip_column = False
-            for group in groups:
-                group_mask = df['group'] == group
-                group_series = df[group_mask][col].dropna()
-                if len(group_series) == 0:
-                    # This group has no non-missing values for this feature --
-                    # can't meaningfully compare it across groups, so skip the
-                    # whole column rather than let a NaN poison the final average.
-                    skip_column = True
-                    break
-                group_means.append(float(group_series.mean()))
-            
-            if skip_column or len(group_means) < 2:
-                continue
-
-            disparity = float(max(group_means) - min(group_means))
-            col_std = float(df[col].std(skipna=True))
-            if col_std > 0 and not np.isnan(col_std):
-                disparity /= col_std
-            if not np.isnan(disparity):
-                feature_disparities.append(disparity)
-        
-        return float(np.mean(feature_disparities)) if feature_disparities else 0.0
 
     def _calculate_temporal_fairness_fixed(self, df: pd.DataFrame) -> float:
         """Calculate temporal fairness consistency - FIXED with robustness"""
@@ -620,7 +588,7 @@ class JusticeFairnessPipeline:
             
             results = {
                 "domain": "justice",
-                "metrics_calculated": len([k for k in justice_metrics.keys() if k != 'data_quality_warnings']),
+                "metrics_calculated": len([k for k in justice_metrics.keys() if k not in ('data_quality_warnings', 'shap_details')]),
                 "metric_categories": JUSTICE_METRICS_CONFIG,
                 "fairness_metrics": justice_metrics,
                 "validation": {
