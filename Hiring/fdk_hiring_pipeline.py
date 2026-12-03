@@ -12,6 +12,7 @@ import scipy.stats as st
 from typing import Dict, List, Any, Tuple
 import json
 import warnings
+from fdk_shap import calculate_shap_fairness_metrics
 warnings.filterwarnings('ignore')
 
 # Hiring-specific metrics configuration
@@ -386,29 +387,11 @@ class HiringFairnessPipeline:
         groups = df['group'].unique()
         
         if len(groups) >= 2:
-            feature_gaps = []
-            
-            numeric_cols = df.select_dtypes(include=[np.number]).columns
-            numeric_cols = [col for col in numeric_cols if col not in ['y_true', 'y_pred', 'y_prob']]
-            
-            if len(numeric_cols) > 0:
-                for col in numeric_cols:
-                    col_std = df[col].std()
-                    if not col_std or col_std == 0:
-                        continue  # constant column, no meaningful gap to measure
-                    group_means = []
-                    for group in groups:
-                        group_mask = df['group'] == group
-                        group_means.append(float(df[group_mask][col].mean()))
-                    
-                    if len(group_means) >= 2:
-                        # Normalize by the feature's own spread so features on very
-                        # different scales don't dominate the averaged gap.
-                        gap = float((max(group_means) - min(group_means)) / col_std)
-                        feature_gaps.append(gap)
-                
-                if feature_gaps:
-                    metrics['feature_attribution_bias'] = float(np.mean(feature_gaps))
+            # Feature Attribution Bias: mean |SHAP| of the sensitive attribute
+            # (FDK book, Eq. C.64), computed by fdk_shap.py; None when not reliable.
+            shap_results = calculate_shap_fairness_metrics(df)
+            metrics['feature_attribution_bias'] = shap_results['feature_attribution_bias']
+            metrics['shap_details'] = shap_results['shap_details']
         
         return metrics
 
@@ -589,7 +572,7 @@ class HiringFairnessPipeline:
             
             results = {
                 "domain": "hiring",
-                "metrics_calculated": len(hiring_metrics.keys()),
+                "metrics_calculated": len([k for k in hiring_metrics if k != 'shap_details']),
                 "metric_categories": HIRING_METRICS_CONFIG,
                 "fairness_metrics": hiring_metrics,
                 "validation": {
