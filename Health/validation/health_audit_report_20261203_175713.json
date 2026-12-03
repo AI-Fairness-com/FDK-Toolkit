@@ -1,0 +1,357 @@
+{
+  "domain": "health",
+  "metrics_calculated": 44,
+  "metric_categories": {
+    "core_group_fairness": [
+      "statistical_parity_difference",
+      "equal_opportunity_difference",
+      "demographic_parity_ratio",
+      "selection_rates",
+      "equalized_odds_difference",
+      "base_rates"
+    ],
+    "performance_error_fairness": [
+      "tpr_difference",
+      "fpr_difference",
+      "fnr_difference",
+      "tnr_difference",
+      "ppv_difference",
+      "error_rate_difference",
+      "fdr_difference",
+      "for_difference",
+      "balanced_accuracy_difference",
+      "npv_difference",
+      "treatment_equality"
+    ],
+    "healthcare_specific_fairness": [
+      "overtreatment_disparity",
+      "undertreatment_disparity",
+      "disease_prevalence_disparity",
+      "critical_error_disparity",
+      "risk_stratification_fairness",
+      "model_decay_fairness"
+    ],
+    "calibration_reliability": [
+      "calibration_gap_difference",
+      "slice_auc_difference",
+      "calibration_slice_ci",
+      "regression_parity_difference"
+    ],
+    "subgroup_disparity_analysis": [
+      "error_disparity_subgroup",
+      "worst_group_accuracy",
+      "worst_group_loss",
+      "worst_group_calibration_gap",
+      "mdss_subgroup_score",
+      "mdss_rich_subgroup_metric"
+    ],
+    "statistical_inequality": [
+      "coefficient_of_variation",
+      "mean_difference",
+      "normalized_mean_difference",
+      "generalized_entropy_index"
+    ],
+    "data_integrity_preprocessing": [
+      "sample_distortion_metrics"
+    ],
+    "causal_counterfactual_fairness": [
+      "counterfactual_flip_rate",
+      "causal_effect_difference",
+      "differential_fairness_bias_indicator"
+    ],
+    "explainability_robustness_temporal": [
+      "feature_attribution_bias",
+      "validation_holdout_robustness",
+      "temporal_fairness_score"
+    ],
+    "composite_scoring": [
+      "composite_bias_score"
+    ]
+  },
+  "fairness_metrics": {
+    "selection_rates": {
+      "Female": 0.3501073261782548,
+      "Male": 0.34893394603305966
+    },
+    "base_rates": {
+      "Female": 0.11313112459169389,
+      "Male": 0.11124420149400005
+    },
+    "statistical_parity_difference": 0.0011733801451951353,
+    "demographic_parity_ratio": 0.9966485130202682,
+    "equal_opportunity_difference": 0.007489699152327223,
+    "equalized_odds_difference": 0.0037783988486684295,
+    "tpr_difference": 0.007489699152327223,
+    "fpr_difference": 6.709854500963619e-05,
+    "fnr_difference": 0.007489699152327223,
+    "tnr_difference": 6.709854500963619e-05,
+    "error_rate_difference": 0.0006365105347267974,
+    "ppv_difference": 0.004712664938298222,
+    "npv_difference": 0.0002040918849265383,
+    "fdr_difference": 0.004712664938298139,
+    "for_difference": 0.00020409188492655217,
+    "balanced_accuracy_difference": 0.003778398848668374,
+    "treatment_equality": 0.0,
+    "overtreatment_disparity": 0.0006750267436128055,
+    "undertreatment_disparity": 3.851620888593865e-05,
+    "disease_prevalence_disparity": 0.0018869230976938378,
+    "critical_error_disparity": 0.007489699152327223,
+    "risk_stratification_fairness": 0.003452528821342102,
+    "calibration_gap_difference": 0.0025083400490040764,
+    "slice_auc_difference": 0.0013560829241882066,
+    "calibration_slice_ci": {
+      "Female": {
+        "lower": 0.11044894557792624,
+        "upper": 0.11581330360546153,
+        "width": 0.005364358027535293
+      },
+      "Male": {
+        "lower": 0.10836818578836273,
+        "upper": 0.11412021719963737,
+        "width": 0.005752031411274644
+      }
+    },
+    "regression_parity_difference": 0.00015598011223877384,
+    "error_disparity_subgroup": {
+      "range": 0.0006365105347267974,
+      "error_rates_by_group": {
+        "Female": 0.341502566495567,
+        "Male": 0.3421390770302938
+      },
+      "max_error_group": "Male",
+      "min_error_group": "Female"
+    },
+    "worst_group_accuracy": 0.6578609229697062,
+    "worst_group_loss": 0.3421390770302938,
+    "worst_group_calibration_gap": 0.36226352293445,
+    "mdss_subgroup_score": 0.0003182552673633987,
+    "mdss_rich_subgroup_metric": {
+      "score": 0.005250615360011479,
+      "subgroups": [
+        {
+          "group": "Female",
+          "error_rate": 0.341502566495567,
+          "size": 53575,
+          "feature_disparity": 0.9345920624304572,
+          "score": 0.6606681544419533
+        },
+        {
+          "group": "Male",
+          "error_rate": 0.3421390770302938,
+          "size": 45917,
+          "feature_disparity": 0.9616858471344661,
+          "score": 0.6711693851619762
+        }
+      ],
+      "max_disparity_group": "Male",
+      "min_disparity_group": "Female"
+    },
+    "coefficient_of_variation": 0.0016785563196909956,
+    "mean_difference": 0.0011733801451951353,
+    "normalized_mean_difference": 0.0033566789558571093,
+    "generalized_entropy_index": 1.4087763207932917e-06,
+    "sample_distortion_metrics": {
+      "individual_shift": 0.1428080031415778,
+      "average_shift": 1.461710156016312,
+      "maximum_shift": 4.668559967021171,
+      "group_shifts": {
+        "Female": 1.4657337736999414,
+        "Male": 1.4428432740177806
+      },
+      "label_distribution_shift": 2.8121076580713993,
+      "prediction_distribution_shift": 1.364078626357598,
+      "aggregate_index": 1.558076769277571
+    },
+    "counterfactual_flip_rate": 0.0011733801451951353,
+    "causal_effect_difference": 0.0011733801451951353,
+    "differential_fairness_bias_indicator": 0.0003357115792333092,
+    "feature_attribution_bias": 0.0020521927010741033,
+    "shap_details": {
+      "computed": true,
+      "method": "TreeExplainer SHAP on a random-forest surrogate of the audited model",
+      "output_units": "share of positive decisions (y_pred)",
+      "fidelity": 0.911,
+      "fidelity_threshold": 0.9,
+      "rows_used": 20000,
+      "rows_in_file": 99492,
+      "rows_explained": 2000,
+      "group_shap_disparity_feature": "f_number_inpatient",
+      "shap_feature_importance_gap_feature": "f_discharge_disposition_id",
+      "group_shap_disparity_by_feature": {
+        "race": 0.000196,
+        "f_age": 0.002769,
+        "f_weight": 2e-05,
+        "f_admission_type_id": 0.000129,
+        "f_discharge_disposition_id": 0.00702,
+        "f_admission_source_id": 0.000298,
+        "f_time_in_hospital": 0.006733,
+        "f_payer_code": 0.000426,
+        "f_medical_specialty": 0.000581,
+        "f_num_lab_procedures": 0.000185,
+        "f_num_procedures": 0.000569,
+        "f_num_medications": 0.001461,
+        "f_number_outpatient": 5.5e-05,
+        "f_number_emergency": 0.00234,
+        "f_number_inpatient": 0.013987,
+        "f_number_diagnoses": 0.003236,
+        "f_max_glu_serum": 3.1e-05,
+        "f_A1Cresult": 0.000607,
+        "f_metformin": 0.001858,
+        "f_repaglinide": 0.000629,
+        "f_nateglinide": 5e-05,
+        "f_chlorpropamide": 0.0,
+        "f_glimepiride": 0.000538,
+        "f_acetohexamide": 0.0,
+        "f_glipizide": 0.000126,
+        "f_glyburide": 0.000117,
+        "f_tolbutamide": 0.0,
+        "f_pioglitazone": 1e-05,
+        "f_rosiglitazone": 1.9e-05,
+        "f_acarbose": 0.0,
+        "f_miglitol": 0.0,
+        "f_troglitazone": 0.0,
+        "f_tolazamide": 0.0,
+        "f_examide": 0.0,
+        "f_citoglipton": 0.0,
+        "f_insulin": 0.000123,
+        "f_glyburide-metformin": 4e-06,
+        "f_glipizide-metformin": 0.0,
+        "f_glimepiride-pioglitazone": 0.0,
+        "f_metformin-rosiglitazone": 0.0,
+        "f_metformin-pioglitazone": 0.0,
+        "f_change": 9e-06,
+        "f_diabetesMed": 0.00346
+      },
+      "shap_feature_importance_gap_by_feature": {
+        "race": 3.4e-05,
+        "f_age": 0.000401,
+        "f_weight": 9.5e-05,
+        "f_admission_type_id": 8.1e-05,
+        "f_discharge_disposition_id": 0.00686,
+        "f_admission_source_id": 0.000147,
+        "f_time_in_hospital": 0.002561,
+        "f_payer_code": 0.000225,
+        "f_medical_specialty": 0.000673,
+        "f_num_lab_procedures": 0.000177,
+        "f_num_procedures": 3.3e-05,
+        "f_num_medications": 0.001046,
+        "f_number_outpatient": 7e-06,
+        "f_number_emergency": 0.002036,
+        "f_number_inpatient": 0.003163,
+        "f_number_diagnoses": 0.002828,
+        "f_max_glu_serum": 1.3e-05,
+        "f_A1Cresult": 0.000275,
+        "f_metformin": 0.002169,
+        "f_repaglinide": 0.000807,
+        "f_nateglinide": 5.7e-05,
+        "f_chlorpropamide": 0.0,
+        "f_glimepiride": 0.000473,
+        "f_acetohexamide": 0.0,
+        "f_glipizide": 9e-06,
+        "f_glyburide": 2.2e-05,
+        "f_tolbutamide": 0.0,
+        "f_pioglitazone": 5.5e-05,
+        "f_rosiglitazone": 0.000123,
+        "f_acarbose": 0.0,
+        "f_miglitol": 0.0,
+        "f_troglitazone": 0.0,
+        "f_tolazamide": 0.0,
+        "f_examide": 0.0,
+        "f_citoglipton": 0.0,
+        "f_insulin": 0.001269,
+        "f_glyburide-metformin": 3e-06,
+        "f_glipizide-metformin": 0.0,
+        "f_glimepiride-pioglitazone": 0.0,
+        "f_metformin-rosiglitazone": 0.0,
+        "f_metformin-pioglitazone": 0.0,
+        "f_change": 5.9e-05,
+        "f_diabetesMed": 0.00459
+      },
+      "mean_abs_shap_by_feature": {
+        "race": 0.001571,
+        "f_age": 0.029879,
+        "f_weight": 0.002806,
+        "f_admission_type_id": 0.002192,
+        "f_discharge_disposition_id": 0.097843,
+        "f_admission_source_id": 0.002704,
+        "f_time_in_hospital": 0.048982,
+        "f_payer_code": 0.009659,
+        "f_medical_specialty": 0.006998,
+        "f_num_lab_procedures": 0.005406,
+        "f_num_procedures": 0.004915,
+        "f_num_medications": 0.017916,
+        "f_number_outpatient": 0.000632,
+        "f_number_emergency": 0.01002,
+        "f_number_inpatient": 0.253241,
+        "f_number_diagnoses": 0.039876,
+        "f_max_glu_serum": 0.000414,
+        "f_A1Cresult": 0.003981,
+        "f_metformin": 0.019625,
+        "f_repaglinide": 0.002136,
+        "f_nateglinide": 0.000117,
+        "f_chlorpropamide": 7e-06,
+        "f_glimepiride": 0.002207,
+        "f_acetohexamide": 0.0,
+        "f_glipizide": 0.002246,
+        "f_glyburide": 0.000688,
+        "f_tolbutamide": 0.0,
+        "f_pioglitazone": 0.000519,
+        "f_rosiglitazone": 0.001101,
+        "f_acarbose": 0.0,
+        "f_miglitol": 0.0,
+        "f_troglitazone": 0.0,
+        "f_tolazamide": 0.0,
+        "f_examide": 0.0,
+        "f_citoglipton": 0.0,
+        "f_insulin": 0.02155,
+        "f_glyburide-metformin": 4.5e-05,
+        "f_glipizide-metformin": 0.0,
+        "f_glimepiride-pioglitazone": 0.0,
+        "f_metformin-rosiglitazone": 0.0,
+        "f_metformin-pioglitazone": 0.0,
+        "f_change": 0.000654,
+        "f_diabetesMed": 0.0467,
+        "group": 0.002052
+      }
+    },
+    "validation_holdout_robustness": 0.9984450895111415,
+    "temporal_fairness_score": 1.0,
+    "composite_bias_score": 0.00388230968568103
+  },
+  "validation": {
+    "is_valid": true,
+    "sample_size": 99492,
+    "groups_analyzed": 2,
+    "statistical_power": "strong",
+    "test_type": "pre_implementation"
+  },
+  "summary": {
+    "composite_bias_score": 0.00388230968568103,
+    "overall_assessment": "LOW_BIAS - Generally fair across groups",
+    "key_findings": [
+      "No critical fairness issues detected"
+    ]
+  },
+  "timestamp": "2026-12-03 17:57:13.877954",
+  "metadata": {
+    "target_column_used": "readmitted_30d",
+    "target_column_original": "readmitted_30d",
+    "prediction_column_used": "predicted_readmitted_30d",
+    "group_column_used": "gender",
+    "probability_column_used": "predicted_probability",
+    "test_type": "pre_implementation",
+    "intelligent_suggestion": "readmitted_30d",
+    "user_override_applied": true,
+    "user_selected_target": "readmitted_30d",
+    "timestamp": "2026-12-03T17:57:13.878296",
+    "dataset_filename": "diabetes_cut_with_features.csv",
+    "fdk_version": "health_1.0_unified",
+    "column_mapping": {
+      "group": "gender",
+      "y_true": "readmitted_30d",
+      "y_pred": "predicted_readmitted_30d",
+      "y_prob": "predicted_probability",
+      "timestamp": null
+    }
+  }
+}

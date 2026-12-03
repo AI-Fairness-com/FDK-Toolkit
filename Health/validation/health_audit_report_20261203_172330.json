@@ -1,0 +1,253 @@
+{
+  "domain": "health",
+  "metrics_calculated": 43,
+  "metric_categories": {
+    "core_group_fairness": [
+      "statistical_parity_difference",
+      "equal_opportunity_difference",
+      "demographic_parity_ratio",
+      "selection_rates",
+      "equalized_odds_difference",
+      "base_rates"
+    ],
+    "performance_error_fairness": [
+      "tpr_difference",
+      "fpr_difference",
+      "fnr_difference",
+      "tnr_difference",
+      "ppv_difference",
+      "error_rate_difference",
+      "fdr_difference",
+      "for_difference",
+      "balanced_accuracy_difference",
+      "npv_difference",
+      "treatment_equality"
+    ],
+    "healthcare_specific_fairness": [
+      "overtreatment_disparity",
+      "undertreatment_disparity",
+      "disease_prevalence_disparity",
+      "critical_error_disparity",
+      "risk_stratification_fairness",
+      "model_decay_fairness"
+    ],
+    "calibration_reliability": [
+      "calibration_gap_difference",
+      "slice_auc_difference",
+      "calibration_slice_ci",
+      "regression_parity_difference"
+    ],
+    "subgroup_disparity_analysis": [
+      "error_disparity_subgroup",
+      "worst_group_accuracy",
+      "worst_group_loss",
+      "worst_group_calibration_gap",
+      "mdss_subgroup_score",
+      "mdss_rich_subgroup_metric"
+    ],
+    "statistical_inequality": [
+      "coefficient_of_variation",
+      "mean_difference",
+      "normalized_mean_difference",
+      "generalized_entropy_index"
+    ],
+    "data_integrity_preprocessing": [
+      "sample_distortion_metrics"
+    ],
+    "causal_counterfactual_fairness": [
+      "counterfactual_flip_rate",
+      "causal_effect_difference",
+      "differential_fairness_bias_indicator"
+    ],
+    "explainability_robustness_temporal": [
+      "feature_attribution_bias",
+      "validation_holdout_robustness",
+      "temporal_fairness_score"
+    ],
+    "composite_scoring": [
+      "composite_bias_score"
+    ]
+  },
+  "fairness_metrics": {
+    "selection_rates": {
+      "Caucasian": 0.3512792546551203,
+      "AfricanAmerican": 0.36673607496095784,
+      "Other": 0.19069767441860466,
+      "Asian": 0.2589703588143526,
+      "Hispanic": 0.2695139911634757
+    },
+    "base_rates": {
+      "Caucasian": 0.11290555723465485,
+      "AfricanAmerican": 0.11218115564809995,
+      "Other": 0.09634551495016612,
+      "Asian": 0.10140405616224649,
+      "Hispanic": 0.10407461953853707
+    },
+    "statistical_parity_difference": 0.17603840054235317,
+    "demographic_parity_ratio": 0.5199861356396587,
+    "equal_opportunity_difference": 0.20558444675574045,
+    "equalized_odds_difference": 0.18735557378399573,
+    "tpr_difference": 0.20558444675574045,
+    "fpr_difference": 0.169126700812251,
+    "fnr_difference": 0.20558444675574045,
+    "tnr_difference": 0.169126700812251,
+    "error_rate_difference": 0.13460908545348577,
+    "ppv_difference": 0.02988878417562868,
+    "npv_difference": 0.012781246058977569,
+    "fdr_difference": 0.02988878417562868,
+    "for_difference": 0.012781246058977624,
+    "balanced_accuracy_difference": 0.050062626578246894,
+    "treatment_equality": 0.0,
+    "overtreatment_disparity": 0.14740592264895258,
+    "undertreatment_disparity": 0.012796837195466787,
+    "disease_prevalence_disparity": 0.016560042284488735,
+    "critical_error_disparity": 0.20558444675574045,
+    "risk_stratification_fairness": 0.011803391578799005,
+    "calibration_gap_difference": 0.0398299068035568,
+    "slice_auc_difference": 0.09286354042058909,
+    "calibration_slice_ci": {
+      "Caucasian": {
+        "lower": 0.11065701419610459,
+        "upper": 0.11515410027320512,
+        "width": 0.004497086077100532
+      },
+      "AfricanAmerican": {
+        "lower": 0.10771836470696972,
+        "upper": 0.11664394658923019,
+        "width": 0.008925581882260475
+      },
+      "Other": {
+        "lower": 0.08143829029500961,
+        "upper": 0.11125273960532263,
+        "width": 0.029814449310313018
+      },
+      "Asian": {
+        "lower": 0.07803565676114699,
+        "upper": 0.12477245556334599,
+        "width": 0.046736798802199
+      },
+      "Hispanic": {
+        "lower": 0.09081408862313438,
+        "upper": 0.11733515045393976,
+        "width": 0.02652106183080538
+      }
+    },
+    "regression_parity_difference": 0.03930718817125253,
+    "error_disparity_subgroup": {
+      "range": 0.13460908545348582,
+      "error_rates_by_group": {
+        "Caucasian": 0.34389413789931533,
+        "AfricanAmerican": 0.35387818844351904,
+        "Other": 0.21926910299003322,
+        "Asian": 0.26053042121684866,
+        "Hispanic": 0.26558664702994594
+      },
+      "max_error_group": "AfricanAmerican",
+      "min_error_group": "Other"
+    },
+    "worst_group_accuracy": 0.646121811556481,
+    "worst_group_loss": 0.35387818844351904,
+    "worst_group_calibration_gap": 0.3657675899285927,
+    "mdss_subgroup_score": 0.05185164895428879,
+    "mdss_rich_subgroup_metric": {
+      "score": 0.05185164895428879,
+      "subgroups": [
+        {
+          "group": "Caucasian",
+          "error_rate": 0.34389413789931533,
+          "size": 76099,
+          "feature_disparity": 0.0,
+          "score": 0.34389413789931533
+        },
+        {
+          "group": "AfricanAmerican",
+          "error_rate": 0.35387818844351904,
+          "size": 19210,
+          "feature_disparity": 0.0,
+          "score": 0.35387818844351904
+        },
+        {
+          "group": "Other",
+          "error_rate": 0.21926910299003322,
+          "size": 1505,
+          "feature_disparity": 0.0,
+          "score": 0.21926910299003322
+        },
+        {
+          "group": "Asian",
+          "error_rate": 0.26053042121684866,
+          "size": 641,
+          "feature_disparity": 0.0,
+          "score": 0.26053042121684866
+        },
+        {
+          "group": "Hispanic",
+          "error_rate": 0.26558664702994594,
+          "size": 2037,
+          "feature_disparity": 0.0,
+          "score": 0.26558664702994594
+        }
+      ],
+      "max_disparity_group": "AfricanAmerican",
+      "min_disparity_group": "Other"
+    },
+    "coefficient_of_variation": 0.22468080010548025,
+    "mean_difference": 0.17603840054235317,
+    "normalized_mean_difference": 0.5035916083487105,
+    "generalized_entropy_index": 0.025877664443760814,
+    "counterfactual_flip_rate": 0.17603840054235317,
+    "causal_effect_difference": 0.17603840054235317,
+    "differential_fairness_bias_indicator": 0.06539531299935333,
+    "feature_attribution_bias": null,
+    "shap_details": {
+      "computed": false,
+      "reason": "Surrogate fidelity 65.1% is below 90%; its SHAP values would not describe the audited model reliably.",
+      "fidelity": 0.6506,
+      "fidelity_threshold": 0.9
+    },
+    "validation_holdout_robustness": 0.9692976139097951,
+    "temporal_fairness_score": 1.0,
+    "composite_bias_score": 0.15300703020452655
+  },
+  "validation": {
+    "is_valid": true,
+    "sample_size": 99492,
+    "groups_analyzed": 5,
+    "statistical_power": "strong",
+    "test_type": "pre_implementation"
+  },
+  "summary": {
+    "composite_bias_score": 0.15300703020452655,
+    "overall_assessment": "HIGH_BIAS - Urgent review needed",
+    "key_findings": [
+      "Significant bias detected requiring mitigation",
+      "Notable selection rate disparities across groups",
+      "True positive rate disparities detected",
+      "\ud83d\udea8 CRITICAL: False negative rate disparities - patient safety risk",
+      "\ud83d\udea8 CRITICAL: Critical error rate disparities - urgent review required",
+      "Counterfactual fairness violations detected"
+    ]
+  },
+  "timestamp": "2026-12-03 17:23:30.605549",
+  "metadata": {
+    "target_column_used": "readmitted_30d",
+    "target_column_original": "readmitted_30d",
+    "prediction_column_used": "predicted_readmitted_30d",
+    "group_column_used": "race",
+    "probability_column_used": "predicted_probability",
+    "test_type": "pre_implementation",
+    "intelligent_suggestion": "readmitted_30d",
+    "user_override_applied": true,
+    "user_selected_target": "readmitted_30d",
+    "timestamp": "2026-12-03T17:23:30.606221",
+    "dataset_filename": "diabetes_race_cut.csv",
+    "fdk_version": "health_1.0_unified",
+    "column_mapping": {
+      "group": "race",
+      "y_true": "readmitted_30d",
+      "y_pred": "predicted_readmitted_30d",
+      "y_prob": "predicted_probability",
+      "timestamp": null
+    }
+  }
+}
