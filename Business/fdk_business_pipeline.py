@@ -635,6 +635,7 @@ def calculate_causal_counterfactual_fairness(df: pd.DataFrame) -> Dict[str, Any]
         consistency_scores = []
         causal_effects = []
         
+        rng = np.random.RandomState(42)  # fixed seed: same file gives the same score on every run
         for i, group in enumerate(groups):
             group_data = df[df['group'] == group]
             
@@ -643,8 +644,8 @@ def calculate_causal_counterfactual_fairness(df: pd.DataFrame) -> Dict[str, Any]
                 # Simple bootstrap sampling to estimate consistency
                 consistency_values = []
                 for _ in range(5):  # Reduced for performance
-                    sample1 = group_data.sample(n=min(10, len(group_data)), replace=True)
-                    sample2 = group_data.sample(n=min(10, len(group_data)), replace=True)
+                    sample1 = group_data.sample(n=min(10, len(group_data)), replace=True, random_state=rng)
+                    sample2 = group_data.sample(n=min(10, len(group_data)), replace=True, random_state=rng)
                     acc1 = (sample1['y_true'] == sample1['y_pred']).mean()
                     acc2 = (sample2['y_true'] == sample2['y_pred']).mean()
                     consistency_values.append(1 - abs(acc1 - acc2))
