@@ -15,6 +15,7 @@ It follows [Semantic Versioning](https://semver.org/) (MAJOR.MINOR.PATCH).
 - **Fidelity rule:** surrogate fidelity (held-out agreement with the audited model's decisions) is reported with every audit in `shap_details`. The metrics are returned as `None`, with the reason, when fidelity is below 90% or the file has no input-feature columns.
 - **Health composite score:** `feature_attribution_bias` is no longer part of the Health `composite_bias_score`; it is reported separately, as in the other six domains.
 - **Governance:** the silent fallback from SHAP to feature correlations was removed, and a crash on files with text feature columns was fixed.
+- **Repeatability:** a fixed random seed now makes Business's `counterfactual_fairness_score` and `counterfactual_consistency_index`, and Justice's `validation_robustness_score`, give the same value on every run of the same file.
 
 ### ✨ Added
 - `fdk_shap.py` (repository root).
