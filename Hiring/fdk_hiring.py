@@ -745,7 +745,7 @@ def run_hiring_audit_with_mapping():
             if comparative_target_used:
                 summary_lines.append(f"<br><strong>📊 Comparative Study:</strong> Target consistency enforced ✓")
                 summary_lines.append(f"<em>Using same target '{pre_target_column}' as pre-test for valid comparison</em>")
-            else:
+            elif pre_target_column and pre_target_column != column_mapping.get('y_true'):
                 summary_lines.append(f"<br><strong>⚠️ Comparative Study Warning:</strong> Target changed from pre-test")
                 if pre_target_column:
                     summary_lines.append(f"<em>Pre-test used '{pre_target_column}', post-test uses '{column_mapping.get('y_true')}'</em>")
