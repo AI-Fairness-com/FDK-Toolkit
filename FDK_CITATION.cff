@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "FDK Toolkit: Fairness Diagnostic Kit"
+authors:
+  - family-names: "Tavakoli"
+    given-names: "Hamid"
+version: 3.1.0
+date-released: 2026-12-17
+url: "https://github.com/AI-Fairness-com/FDK-Toolkit"
+repository-code: "https://github.com/AI-Fairness-com/FDK-Toolkit"
+keywords:
+  - "fairness"
+  - "algorithmic-fairness"
+  - "bias-auditing"
+  - "no-code"
+  - "fairness-metrics"
+license: Apache-2.0
+abstract: "The Fairness Diagnostic Kit (FDK) is a no-code framework for auditing algorithmic fairness. It lets users without a programming background test, interpret and document fairness in AI-driven decision systems. The toolkit contains seven independent APIs, one for each of seven domains (business, education, finance, governance, health, hiring and justice), and a registry of 158 fairness metrics with their sources."
